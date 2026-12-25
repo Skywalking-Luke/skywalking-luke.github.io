@@ -1,4 +1,5 @@
-/* Image slots: drop img/art/<id>.svg or .webp later; emoji/SVG fallback now. */
+/* Art: /KembaraKata/art/<set>/<word-slug>.png when present, else emoji.
+   Badan fallback is a cartoon child, never a photo. */
 (function (g) {
   const cache = {};
 
@@ -14,13 +15,18 @@
     const fallback = document.createElement("div");
     fallback.className = "art-fallback";
     fallback.setAttribute("aria-hidden", "true");
-    fallback.innerHTML = svgFor(id, emoji, !opts.hideWord);
-    img.hidden = true;
+    const info = (g.KK && g.KK.KATA && (g.KK.KATA[id] || g.KK.KATA[label])) || {};
+    const setName = opts.set || info.set || "";
+    const wordSlug = opts.slug || info.slug || (g.KK && g.KK.slug ? g.KK.slug(label || id) : id);
+    if (setName === "badan") fallback.innerHTML = badanChild(wordSlug || id);
+    else fallback.innerHTML = svgFor(id, emoji, !opts.hideWord);
     wrap.appendChild(img);
     wrap.appendChild(fallback);
-    /* Hand-drawn files can be dropped in later as img/art/<id>.webp or .svg.
-       We only request them when listed in img/art/index.json, so missing art stays quiet. */
-    if (id) {
+    if (setName && wordSlug) {
+      img.onload = () => { img.hidden = false; fallback.hidden = true; };
+      img.onerror = () => { img.hidden = true; fallback.hidden = false; };
+      img.src = "art/" + setName + "/" + wordSlug + ".png";
+    } else if (id) {
       loadArtIndex().then(list => {
         const hit = list.indexOf(id + ".webp") >= 0 ? id + ".webp" : (list.indexOf(id + ".svg") >= 0 ? id + ".svg" : "");
         if (!hit) return;
@@ -48,6 +54,30 @@
     return svg;
   }
 
+  function badanChild(part) {
+    const marks = {
+      kepala: [60, 28], rambut: [60, 18], mata: [60, 30], hidung: [60, 34],
+      telinga: [42, 32], pipi: [50, 36], mulut: [60, 40], lidah: [60, 42],
+      dagu: [60, 46], gigi: [60, 40], leher: [60, 50], bahu: [40, 56],
+      dada: [60, 64], perut: [60, 76], tangan: [32, 78], jari: [28, 90],
+      kuku: [28, 92], siku: [36, 70], kaki: [52, 108],
+    };
+    const m = marks[part] || [60, 60];
+    return '<svg viewBox="0 0 120 120" class="art-svg" aria-hidden="true">'
+      + '<rect x="6" y="6" width="108" height="108" rx="28" fill="#fde8d0"/>'
+      + '<circle cx="60" cy="32" r="16" fill="#f3c7a4"/>'
+      + '<path d="M44 30c4-14 28-14 32 0" fill="#5a4636"/>'
+      + '<circle cx="54" cy="32" r="1.8" fill="#3a4638"/><circle cx="66" cy="32" r="1.8" fill="#3a4638"/>'
+      + '<path d="M55 39c3 3 7 3 10 0" stroke="#c27f8b" fill="none" stroke-width="1.6"/>'
+      + '<rect x="50" y="48" width="20" height="28" rx="8" fill="#8ecae6"/>'
+      + '<rect x="36" y="52" width="12" height="26" rx="6" fill="#f3c7a4"/>'
+      + '<rect x="72" y="52" width="12" height="26" rx="6" fill="#f3c7a4"/>'
+      + '<rect x="50" y="76" width="8" height="26" rx="4" fill="#f3c7a4"/>'
+      + '<rect x="62" y="76" width="8" height="26" rx="4" fill="#f3c7a4"/>'
+      + '<circle cx="' + m[0] + '" cy="' + m[1] + '" r="7" fill="none" stroke="#e07a6a" stroke-width="3"/>'
+      + "</svg>";
+  }
+
   let artIndexPromise = null;
   function loadArtIndex() {
     if (!artIndexPromise) {
@@ -58,7 +88,7 @@
 
   function hash(s) {
     let h = 0;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) | 0;
     return Math.abs(h);
   }
 
@@ -89,5 +119,5 @@
     return '<svg viewBox="0 0 320 180" class="scene" aria-hidden="true"><rect width="320" height="180" fill="#ece4f8"/><rect x="40" y="70" width="50" height="90" fill="#c3b1e1"/><rect x="100" y="48" width="60" height="112" fill="#a894d4"/><rect x="174" y="80" width="46" height="80" fill="#c3b1e1"/><rect x="232" y="60" width="50" height="100" fill="#b7a3dc"/><rect x="20" y="150" width="280" height="16" fill="#8d8aa3"/><rect x="70" y="128" width="54" height="22" rx="6" fill="#e07a6a"/></svg>';
   }
 
-  g.KKArt = { slot, scene, svgFor };
+  g.KKArt = { slot, scene, svgFor, badanChild };
 })(window);
