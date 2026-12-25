@@ -17,7 +17,8 @@
     fallback.setAttribute("aria-hidden", "true");
     const info = (g.KK && g.KK.KATA && (g.KK.KATA[id] || g.KK.KATA[label])) || {};
     const setName = opts.set || info.set || "";
-    const wordSlug = opts.slug || info.slug || (g.KK && g.KK.slug ? g.KK.slug(label || id) : id);
+    const rawSlug = opts.slug || info.slug || (g.KK && g.KK.slug ? g.KK.slug(label || id) : id);
+    const wordSlug = (g.KK && g.KK.artSlug) ? g.KK.artSlug(opts.slug || label || id) : rawSlug;
     if (setName === "badan") fallback.innerHTML = badanChild(wordSlug || id);
     else fallback.innerHTML = svgFor(id, emoji, !opts.hideWord);
     wrap.appendChild(img);
