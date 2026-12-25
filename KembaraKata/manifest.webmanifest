@@ -1,0 +1,15 @@
+{
+  "name": "Kembara Kata",
+  "short_name": "Kembara Kata",
+  "lang": "ms",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff6ea",
+  "theme_color": "#fff6ea",
+  "description": "Bacaan awal Bahasa Melayu untuk kanak-kanak 4-7 tahun.",
+  "icons": [
+    { "src": "img/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" rx="40" fill="#fff6ea"/>
+  <rect x="28" y="38" width="124" height="104" rx="18" fill="#e89a8a"/>
+  <rect x="40" y="50" width="100" height="80" rx="12" fill="#fffdf8"/>
+  <text x="90" y="102" text-anchor="middle" font-family="Andika, sans-serif" font-size="36" font-weight="700" fill="#3a4638">kata</text>
+</svg>
