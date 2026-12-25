@@ -177,7 +177,7 @@
 
   function artFor(word) {
     const info = kataInfo(word);
-    return Art.slot(word, info.e, word, { set: info.set, slug: info.slug, hideWord: false });
+    return Art.slot(word, info.e, word, { set: info.set, slug: (K.artSlug ? K.artSlug(word) : info.slug), hideWord: false });
   }
 
   function screenBunyikan(setId) {
@@ -376,7 +376,7 @@
         '<div class="row" id="pilih"></div>' +
         '<p class="feedback" id="fb"></p></section>';
       bindChrome();
-      $("#pic").appendChild(Art.slot(word, info.e, word, { hideWord: true, set: info.set, slug: info.slug }));
+      $("#pic").appendChild(Art.slot(word, info.e, word, { hideWord: true, set: info.set, slug: (K.artSlug ? K.artSlug(word) : info.slug) }));
       const hear = () => A.speak(word, { kind: "kata", id: word });
       $("#hear").onclick = hear;
       $("#pic").onclick = hear;
@@ -885,7 +885,7 @@
       if (card.face === "pic") {
         const info = kataInfo(card.w);
         b.innerHTML = "";
-        b.appendChild(Art.slot(card.w, info.e, card.w, { set: info.set, slug: info.slug }));
+        b.appendChild(Art.slot(card.w, info.e, card.w, { set: info.set, slug: (K.artSlug ? K.artSlug(card.w) : info.slug) }));
       } else b.textContent = card.w;
       A.speak(card.w, { kind: "kata", id: card.w });
       open.push({ idx, b, card });
@@ -1018,7 +1018,7 @@
         const info = kataInfo(w);
         const b = document.createElement("button");
         b.className = "nak-card";
-        b.appendChild(Art.slot(w, info.e, w, { set: info.set || (bina === "sakit" ? "badan" : "perasaan"), slug: info.slug || w, hideWord: true }));
+        b.appendChild(Art.slot(w, info.e, w, { set: info.set || (bina === "sakit" ? "badan" : "perasaan"), slug: (K.artSlug ? K.artSlug(w) : (info.slug || w)), hideWord: true }));
         const lab = document.createElement("span");
         lab.textContent = w;
         b.appendChild(lab);

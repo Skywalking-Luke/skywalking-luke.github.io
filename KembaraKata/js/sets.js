@@ -155,6 +155,15 @@
 
   K.slug = slug;
 
+  /* Parent name choices reuse the matching family picture. */
+  K.ART_ALIAS = { mak: "emak", umi: "ibu", abah: "ayah", tok: "atuk", opah: "nenek" };
+
+  K.artSlug = function (word) {
+    const info = K.KATA[word] || {};
+    const raw = info.slug || slug(word);
+    return K.ART_ALIAS[word] || K.ART_ALIAS[raw] || raw;
+  };
+
   K.setById = function (id) {
     return K.SETS.find(s => s.id === id);
   };
