@@ -65,6 +65,11 @@ h2{font-size:clamp(26px,4vw,34px);font-weight:800}
 /* Toddlers door: own rounded banner (Sylphy's art), well apart from the arcade cards. No ads, no arcade art in here. */
 .toddler-gap{height:clamp(44px,8vw,88px)}
 .toddlers{--t-ink:#5b4b6b;--t-bm:#c27f8b;--t-btn:#f3a9a0;--t-btn-sh:#e08f87;padding-bottom:44px}
+.kbanner{margin-top:22px;background:#fde8d0}
+.kbanner .tpanel{--t-ink:#3a4638;--t-bm:#c27f8b;--t-btn:#e89a8a;--t-btn-sh:#d07d6e}
+.kbanner .t1,.kbanner .t2,.kbanner p,.kbanner .tparents{color:var(--t-ink)}
+.kbanner .t2{color:#b56b62}
+.kbanner .tbtn{background:#e89a8a;box-shadow:0 4px 0 #d07d6e}
 .tbanner{position:relative;border-radius:26px;overflow:hidden;background:#fdf6ea;box-shadow:0 8px 24px rgba(91,75,107,.12)}
 .tbanner img{display:block;width:100%;height:auto}
 .tpanel{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:min(39%,430px);background:rgba(255,250,243,.84);border-radius:22px;padding:clamp(14px,2.2vw,28px);box-shadow:0 4px 14px rgba(91,75,107,.1)}
