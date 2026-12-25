@@ -1,9 +1,10 @@
-const CACHE = "kembara-kata-v1";
+const CACHE = "kembara-kata-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./css/app.css",
   "./js/data.js",
+  "./js/sets.js",
   "./js/store.js",
   "./js/audio.js",
   "./js/art.js",

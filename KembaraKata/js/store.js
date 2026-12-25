@@ -18,12 +18,14 @@
       nod: {},
       kawan: {},
       cerita: {},
-      leitner: { lazim: {}, hati: {} },
+      leitner: { lazim: {}, hati: {}, tema: {} },
       ingatSaiz: 6,
       hariMain: [],
       lastPlay: "",
       homeNudge: false,
-      sesiMula: 0
+      sesiMula: 0,
+      panggilan: { ibu: "ibu", ayah: "ayah", atuk: "atuk", nenek: "nenek" },
+      setPick: { bunyikan: "", eja: "", ingat: "" }
     };
   }
 
@@ -31,7 +33,11 @@
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return blank();
-      return Object.assign(blank(), JSON.parse(raw));
+      const data = Object.assign(blank(), JSON.parse(raw));
+      data.leitner = Object.assign({ lazim: {}, hati: {}, tema: {} }, data.leitner || {});
+      data.panggilan = Object.assign({ ibu: "ibu", ayah: "ayah", atuk: "atuk", nenek: "nenek" }, data.panggilan || {});
+      data.setPick = Object.assign({ bunyikan: "", eja: "", ingat: "" }, data.setPick || {});
+      return data;
     } catch (e) {
       return blank();
     }
@@ -126,6 +132,11 @@
     setNodStars, nodStars, unlockedIndex, isOpen, maxStage,
     leitnerGet, leitnerMark, leitnerNext, resetAll,
     setNama(n) { state.nama = String(n || "").slice(0, 16); save(); },
-    setMute(v) { state.mute = !!v; save(); }
+    setMute(v) { state.mute = !!v; save(); },
+    setPanggilan(role, word) {
+      if (!state.panggilan) state.panggilan = { ibu: "ibu", ayah: "ayah", atuk: "atuk", nenek: "nenek" };
+      state.panggilan[role] = word;
+      save();
+    }
   };
 })(window);

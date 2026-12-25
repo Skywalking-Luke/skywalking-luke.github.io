@@ -24,10 +24,11 @@
       "</b><small>" + K.UI.bintangSemua + "</small></div>";
   }
 
-  function topbar(title, back) {
+  function topbar(title, back, opts) {
+    opts = opts || {};
     return '<header class="topbar">' +
       (back ? '<button class="iconbtn" data-go="' + back + '" aria-label="balik">←</button>' : "") +
-      '<h1 class="brand">' + title + "</h1>" + starsBar() +
+      '<h1 class="brand">' + title + "</h1>" + (opts.hideStars ? "" : starsBar()) +
       '<button class="iconbtn" id="mute" aria-label="bunyi">' + (S.state().mute ? "🔇" : "🔊") + "</button>" +
       '<button class="iconbtn hold" id="parent" aria-label="ibu bapa">👪</button></header>';
   }
@@ -64,8 +65,12 @@
     extra = extra || {};
     if (route === "mula") return screenMula();
     if (route === "hub") return screenHub();
-    if (route === "bunyikan") return screenBunyikan();
-    if (route === "eja") return screenEja();
+    if (route === "bunyikan") return screenSetPick("bunyikan");
+    if (route.indexOf("bunyikan-") === 0) return screenBunyikan(route.slice(9));
+    if (route === "eja") return screenSetPick("eja");
+    if (route.indexOf("eja-") === 0) return screenEja(route.slice(4));
+    if (route === "sayanak") return screenSayaNak();
+    if (route === "tema") return screenLeitner("tema", K.allTemaWords(S.state().panggilan), "ulang tema");
     if (route === "cerita") return screenCeritaList();
     if (route.indexOf("cerita-") === 0) return screenCerita(route.slice(7), extra.page || 0);
     if (route === "lazim") return screenLeitner("lazim", K.LAZIM, K.UI.lazim);
@@ -76,7 +81,8 @@
     if (route === "wordle") return screenWordle(false);
     if (route === "harian") return screenWordle(true);
     if (route === "cari") return screenCari();
-    if (route === "ingat") return screenIngat();
+    if (route === "ingat") return screenSetPick("ingat");
+    if (route.indexOf("ingat-") === 0) return screenIngat(route.slice(6));
     screenHub();
   }
 
@@ -100,11 +106,13 @@
 
   function screenHub() {
     app.innerHTML = topbar("kembara kata") + '<section class="screen"><div class="grid">' +
+      modeBtn("sayanak", "💬", "saya nak", "sebut keperluan") +
       modeBtn("bunyikan", "🔊", K.UI.bunyikan, "dengar suku kata") +
       modeBtn("eja", "🔤", K.UI.eja, "susun kad") +
       modeBtn("cerita", "📖", K.UI.cerita, "enam muka surat") +
       modeBtn("lazim", "💛", K.UI.lazim, "perkataan selalu jumpa") +
       modeBtn("hati", "💗", K.UI.hati, "perkataan istimewa") +
+      modeBtn("tema", "🧺", "ulang tema", "badan, makan, rumah") +
       modeBtn("peta", "🗺️", K.UI.peta, "kampung hingga bandar") +
       modeBtn("main", "🎲", K.UI.main, "teka, cari, ingat") +
       "</div>" +
@@ -146,15 +154,40 @@
     return a;
   }
 
-  function kataInfo(w) { return K.KATA[w] || { s: w.split(""), e: "⭐", pic: w }; }
+  function kataInfo(w) { return K.KATA[w] || { s: w.split(/\s+/).length > 1 ? w.split(/\s+/) : w.split(""), e: "⭐", pic: w, slug: K.slug ? K.slug(w) : w }; }
 
-  function screenBunyikan() {
-    const words = unlockedWords();
-    let word = pick(words);
+  function panggilan() { return S.state().panggilan || { ibu: "ibu", ayah: "ayah", atuk: "atuk", nenek: "nenek" }; }
+
+  function wordsForSet(setId) {
+    if (!setId || setId === "peta") return unlockedWords();
+    const list = K.setWords(setId, panggilan());
+    return list.length ? list : unlockedWords();
+  }
+
+  function screenSetPick(mode) {
+    const title = mode === "bunyikan" ? K.UI.bunyikan : mode === "eja" ? K.UI.eja : K.UI.ingat;
+    const back = mode === "ingat" ? "main" : "hub";
+    app.innerHTML = topbar(title, back) + '<section class="screen"><p class="prompt">pilih set perkataan</p><div class="grid">' +
+      '<button class="mode" data-set="peta"><span class="emo">🗺️</span>peta<small>kata yang sudah dibuka</small></button>' +
+      K.SETS.map(s => '<button class="mode" data-set="' + s.id + '"><span class="emo">' + s.emoji + "</span>" + s.nama + "<small>mudah ke susah</small></button>").join("") +
+      "</div></section>";
+    bindChrome();
+    $all("[data-set]").forEach(b => b.onclick = () => go(mode + "-" + b.dataset.set));
+  }
+
+  function artFor(word) {
+    const info = kataInfo(word);
+    return Art.slot(word, info.e, word, { set: info.set, slug: info.slug, hideWord: false });
+  }
+
+  function screenBunyikan(setId) {
+    const words = wordsForSet(setId);
+    let idx = 0;
+    let word = words[idx % words.length];
     let heard = {};
     function draw() {
       const info = kataInfo(word);
-      app.innerHTML = topbar(K.UI.bunyikan, "hub") + '<section class="screen">' +
+      app.innerHTML = topbar(K.UI.bunyikan, "bunyikan") + '<section class="screen">' +
         '<p class="prompt">sentuh suku kata, kemudian dengar perkataan</p>' +
         '<div id="pic"></div>' +
         '<div class="wordshow" id="wordbtn" role="button" tabindex="0">' + word + "</div>" +
@@ -164,8 +197,8 @@
         '<button class="tile" id="lain">kata lain</button></div>' +
         '<p class="feedback" id="fb"></p></section>';
       bindChrome();
-      $("#pic").appendChild(Art.slot(info.pic, info.e, word));
-      const speakWord = () => A.speak(word, { kind: "kata", id: word });
+      $("#pic").appendChild(artFor(word));
+      const speakWord = () => A.speak(info.say || word, { kind: word.indexOf(" ") >= 0 ? "ayat" : "kata", id: info.slug || word });
       $("#wordbtn").onclick = speakWord;
       $("#pic").onclick = speakWord;
       info.s.forEach(sy => {
@@ -179,28 +212,30 @@
         for (const sy of info.s) {
           await A.speak(sy, { kind: "suku", id: sy });
         }
-        await A.speak(word, { kind: "kata", id: word });
+        await speakWord();
         A.chime();
         $("#fb").textContent = K.UI.bagus;
         S.addStars(1);
+        if (setId && setId !== "peta") S.leitnerMark("tema", word, true);
         flyStar();
       };
-      $("#lain").onclick = () => { word = pick(words); heard = {}; draw(); A.speak(word, { kind: "kata", id: word }); };
+      $("#lain").onclick = () => { idx = (idx + 1) % words.length; word = words[idx]; heard = {}; draw(); A.speak(kataInfo(word).say || word, { kind: "kata", id: kataInfo(word).slug || word }); };
       speakWord();
     }
     draw();
   }
 
-  function screenEja() {
-    const words = unlockedWords().filter(w => kataInfo(w).s.length >= 1);
-    let word = pick(words);
+  function screenEja(setId) {
+    const words = wordsForSet(setId).filter(w => kataInfo(w).s.length >= 1);
+    let idx = 0;
+    let word = words[idx % words.length];
     let miss = 0;
     let built = [];
     function draw() {
       const info = kataInfo(word);
       const tiles = shuffle(info.s.concat(extraSuku(info.s)));
       built = [];
-      app.innerHTML = topbar(K.UI.eja, "hub") + '<section class="screen">' +
+      app.innerHTML = topbar(K.UI.eja, "eja") + '<section class="screen">' +
         '<p class="prompt">dengar, kemudian susun suku kata</p>' +
         '<div id="pic"></div>' +
         '<div class="drop" id="drop"></div>' +
@@ -209,9 +244,9 @@
         '<button class="tile" id="ulang">mula semula</button></div>' +
         '<p class="feedback" id="fb"></p></section>';
       bindChrome();
-      $("#pic").appendChild(Art.slot(info.pic, info.e, word));
-      $("#pic").onclick = () => A.speak(word, { kind: "kata", id: word });
-      $("#dengar").onclick = () => A.speak(word, { kind: "kata", id: word });
+      $("#pic").appendChild(artFor(word));
+      $("#pic").onclick = () => A.speak(info.say || word, { kind: "kata", id: info.slug || word });
+      $("#dengar").onclick = () => A.speak(info.say || word, { kind: "kata", id: info.slug || word });
       $("#ulang").onclick = () => draw();
       tiles.forEach((sy, i) => {
         const b = document.createElement("button");
@@ -221,7 +256,7 @@
         b.onclick = () => place(b, sy, info);
         $("#tiles").appendChild(b);
       });
-      A.speak(word, { kind: "kata", id: word });
+      A.speak(info.say || word, { kind: "kata", id: info.slug || word });
     }
     function place(btn, sy, info) {
       if (btn.classList.contains("used")) return;
@@ -240,16 +275,18 @@
         A.chime();
         $("#drop").classList.add("bounce");
         $("#fb").textContent = K.UI.bagus;
-        A.speak(word, { kind: "kata", id: word });
+        A.speak(kataInfo(word).say || word, { kind: "kata", id: kataInfo(word).slug || word });
         S.addStars(miss === 0 ? 3 : miss === 1 ? 2 : 1);
+        if (setId && setId !== "peta") S.leitnerMark("tema", word, miss === 0);
         flyStar();
-        setTimeout(() => { word = pick(words); miss = 0; draw(); }, 1100);
+        setTimeout(() => { idx = (idx + 1) % words.length; word = words[idx]; miss = 0; draw(); }, 1100);
       } else {
         miss++;
         A.cubaLagi();
         $("#drop").classList.add("wobble");
         $("#fb").textContent = K.UI.cuba;
-        A.speak(word, { kind: "kata", id: word });
+        A.speak(kataInfo(word).say || word, { kind: "kata", id: kataInfo(word).slug || word });
+        if (setId && setId !== "peta") S.leitnerMark("tema", word, false);
         setTimeout(() => {
           const drop = $("#drop");
           if (!drop) return;
@@ -257,7 +294,7 @@
           if (miss >= 3) {
             $("#fb").textContent = info.s.join(" · ");
             S.addStars(1);
-            setTimeout(() => { if ($("#drop")) { word = pick(words); miss = 0; draw(); } }, 1200);
+            setTimeout(() => { if ($("#drop")) { idx = (idx + 1) % words.length; word = words[idx]; miss = 0; draw(); } }, 1200);
           } else {
             if (miss >= 2 && $("#fb")) $("#fb").textContent = "cuba: " + info.s[0];
             draw();
@@ -339,7 +376,7 @@
         '<div class="row" id="pilih"></div>' +
         '<p class="feedback" id="fb"></p></section>';
       bindChrome();
-      $("#pic").appendChild(Art.slot(info.pic || word, info.e, word, { hideWord: true }));
+      $("#pic").appendChild(Art.slot(word, info.e, word, { hideWord: true, set: info.set, slug: info.slug }));
       const hear = () => A.speak(word, { kind: "kata", id: word });
       $("#hear").onclick = hear;
       $("#pic").onclick = hear;
@@ -819,17 +856,18 @@
     });
   }
 
-  function screenIngat() {
+  function screenIngat(setId) {
     let n = S.state().ingatSaiz || 6;
     if (n < 6) n = 6;
     if (n > 12) n = 12;
-    const words = shuffle(K.INGAT).slice(0, n / 2);
+    const pool = setId && setId !== "peta" ? wordsForSet(setId) : K.INGAT;
+    const words = (setId && setId !== "peta" ? pool : shuffle(pool)).slice(0, Math.min(n / 2, pool.length));
     const cards = shuffle(words.concat(words).map((w, i) => ({ w, i, kind: i < words.length ? "pic" : "word" })));
     // rebuild as pairs: picture + word
     const deck = shuffle(words.flatMap(w => [{ w, face: "pic" }, { w, face: "word" }]));
     let open = [];
     let lock = false;
-    app.innerHTML = topbar(K.UI.ingat, "main") + '<section class="screen">' +
+    app.innerHTML = topbar(K.UI.ingat, "ingat") + '<section class="screen">' +
       '<p class="prompt">padankan gambar dengan perkataan</p>' +
       '<div class="mem" id="mem" style="grid-template-columns:repeat(' + (n <= 6 ? 3 : 4) + ',1fr)"></div>' +
       '<p class="feedback" id="fb"></p></section>';
@@ -847,7 +885,7 @@
       if (card.face === "pic") {
         const info = kataInfo(card.w);
         b.innerHTML = "";
-        b.appendChild(Art.slot(info.pic, info.e, card.w));
+        b.appendChild(Art.slot(card.w, info.e, card.w, { set: info.set, slug: info.slug }));
       } else b.textContent = card.w;
       A.speak(card.w, { kind: "kata", id: card.w });
       open.push({ idx, b, card });
@@ -860,6 +898,7 @@
           open = []; lock = false;
           if ($all("#mem .done").length === deck.length) {
             S.addStars(2);
+            if (setId && setId !== "peta") words.forEach(w => S.leitnerMark("tema", w, true));
             if (S.state().ingatSaiz < 12) { S.state().ingatSaiz = Math.min(12, n + 2); S.save(); }
             flyStar();
             $("#fb").textContent = K.UI.bagus;
@@ -909,15 +948,99 @@
   }
 
   function openParent() {
+    const p = panggilan();
     const d = document.createElement("div");
     d.className = "overlay";
     d.innerHTML = '<div class="dialog"><h2>untuk ibu bapa</h2>' +
       "<p>kemajuan disimpan pada peranti ini sahaja. tiada iklan, tiada akaun.</p>" +
+      "<p class='small'>saya nak membantu anak menamakan keperluan. tiada markah.</p>" +
+      "<p>panggilan keluarga</p>" +
+      panggilRow("ibu", K.PANGGILAN.ibu, p.ibu) +
+      panggilRow("ayah", K.PANGGILAN.ayah, p.ayah) +
+      panggilRow("atuk", K.PANGGILAN.atuk, p.atuk) +
+      panggilRow("nenek", K.PANGGILAN.nenek, p.nenek) +
       '<p><button class="bigbtn" id="padam">padam kemajuan</button></p>' +
       '<p><button class="tile" id="tutup">tutup</button></p></div>';
     document.body.appendChild(d);
     d.querySelector("#tutup").onclick = () => d.remove();
     d.querySelector("#padam").onclick = () => { S.resetAll(); d.remove(); go("mula"); };
+    d.querySelectorAll("[data-role]").forEach(b => {
+      b.onclick = () => {
+        S.setPanggilan(b.dataset.role, b.dataset.word);
+        d.remove();
+        openParent();
+      };
+    });
+  }
+
+  function panggilRow(role, choices, current) {
+    return '<div class="row" style="margin:8px 0">' + choices.map(w =>
+      '<button class="tile' + (w === current ? " on" : "") + '" data-role="' + role + '" data-word="' + w + '">' + w + "</button>"
+    ).join("") + "</div>";
+  }
+
+  function screenSayaNak() {
+    app.innerHTML = topbar("saya nak", "hub", { hideStars: true }) + '<section class="screen">' +
+      '<p class="prompt">sentuh kad untuk bercakap</p>' +
+      '<div class="nak-grid" id="nak"></div>' +
+      '<h2 class="prompt" style="margin-top:18px">bina ayat</h2>' +
+      '<div class="row" id="binaJenis">' +
+      '<button class="tile" data-bina="nak">saya nak</button>' +
+      '<button class="tile" data-bina="tak">saya tak nak</button>' +
+      '<button class="tile" data-bina="rasa">saya</button>' +
+      '<button class="tile" data-bina="sakit">sakit</button></div>' +
+      '<div class="nak-grid" id="binaPilih"></div>' +
+      '<p class="wordshow" id="binaAyat"></p>' +
+      '<p class="small">untuk ibu bapa: mod ini membantu anak menamakan keperluan.</p></section>';
+    bindChrome();
+    K.SAYA_NAK.forEach(card => {
+      const b = document.createElement("button");
+      b.className = "nak-card";
+      b.appendChild(Art.slot(card.slug, card.emoji, card.ayat, { set: card.set, slug: card.slug, hideWord: true }));
+      const lab = document.createElement("span");
+      lab.textContent = card.ayat;
+      b.appendChild(lab);
+      b.onclick = () => A.speak(card.ayat, { kind: "ayat", id: card.id });
+      $("#nak").appendChild(b);
+    });
+    let bina = "nak";
+    function fillBina() {
+      const box = $("#binaPilih");
+      box.innerHTML = "";
+      let items = [];
+      if (bina === "nak" || bina === "tak") items = K.setWords("makanan", panggilan()).concat(K.setWords("rumah", panggilan()));
+      else if (bina === "rasa") items = ["lapar", "dahaga", "penat", "sakit", "takut", "marah", "sedih", "gembira", "mengantuk", "sejuk", "panas"];
+      else items = ["perut", "gigi", "kepala", "telinga", "kaki", "tangan", "mata", "tekak"];
+      if (bina === "sakit" && !K.KATA.tekak) {
+        K.KATA.tekak = { s: ["te", "kak"], e: "🙂", set: "badan", slug: "tekak", say: "tekak" };
+      }
+      items.forEach(w => {
+        const info = kataInfo(w);
+        const b = document.createElement("button");
+        b.className = "nak-card";
+        b.appendChild(Art.slot(w, info.e, w, { set: info.set || (bina === "sakit" ? "badan" : "perasaan"), slug: info.slug || w, hideWord: true }));
+        const lab = document.createElement("span");
+        lab.textContent = w;
+        b.appendChild(lab);
+        b.onclick = () => {
+          let ayat = "";
+          if (bina === "nak") ayat = "Saya nak " + w + ".";
+          else if (bina === "tak") ayat = "Saya tak nak " + w + ".";
+          else if (bina === "rasa") ayat = "Saya " + w + ".";
+          else ayat = "Sakit " + w + ".";
+          $("#binaAyat").textContent = ayat;
+          A.speak(ayat, { kind: "ayat", id: "bina" });
+        };
+        box.appendChild(b);
+      });
+    }
+    $all("[data-bina]").forEach(btn => btn.onclick = () => {
+      bina = btn.dataset.bina;
+      $all("[data-bina]").forEach(x => x.classList.toggle("on", x === btn));
+      fillBina();
+    });
+    $("[data-bina='nak']").classList.add("on");
+    fillBina();
   }
 
   function maybePersist() {
