@@ -1,18 +1,11 @@
-Kembara Kata audio clips
-========================
+Kembara Kata voice pack
+=======================
 
-Drop recorded clips here later. The game looks for a clip first and
-falls back to Malay speech synthesis (ms-MY, then id-ID) if the file
-is missing.
+Osman (ms-MY-OsmanNeural) clips live here. The game reads audio/index.json
+once, plays the matching MP3, and uses browser speech only if a clip is
+missing or fails to load.
 
-Naming (lowercase, no spaces):
-
-  suku/<syllable>.mp3     e.g. suku/ba.mp3, suku/nga.mp3, suku/e.mp3
-  kata/<word>.mp3         e.g. kata/bola.mp3, kata/basikal.mp3
-  ayat/<id>.mp3           optional story sentences, e.g. ayat/kampung-1.mp3
-  ui/<key>.mp3            optional UI lines: mula, jumpa-lagi, cuba-lagi
-
-WAV or OGG also work if you change the extension in js/audio.js
-(CLIP_EXT). Keep clips short, mono, and calm.
-
-Bare syllables are unreliable with TTS, so suku/ clips help most.
+  suku/<syllable>.mp3
+  kata/<word>.mp3          multi-word files may use a space or a hyphen
+  ayat/<id>.mp3            stories, Saya Nak cards, Cantum phrases, builder
+  ui/<key>.mp3             mula, jumpa-lagi, teka

@@ -1029,7 +1029,8 @@
           else if (bina === "rasa") ayat = "Saya " + w + ".";
           else ayat = "Sakit " + w + ".";
           $("#binaAyat").textContent = ayat;
-          A.speak(ayat, { kind: "ayat", id: "bina" });
+          const binaSlug = ayat.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+          A.speak(ayat, { kind: "ayat", id: "bina-" + binaSlug });
         };
         box.appendChild(b);
       });
