@@ -95,6 +95,7 @@
   W("sepupu", ["se","pu","pu"], "🧒", "keluarga", 6, { ePepet: true });
   W("mak", ["mak"], "👩", "keluarga", 3);
   W("umi", ["u","mi"], "👩", "keluarga", 2);
+  W("bonda", ["bon","da"], "👩", "keluarga", 3);
   W("abah", ["a","bah"], "👨", "keluarga", 3);
   W("tok", ["tok"], "👴", "keluarga", 3);
   W("opah", ["o","pah"], "👵", "keluarga", 3);
@@ -127,12 +128,12 @@
     { id: "pakaian", nama: "pakaian", emoji: "👕", words: ["baju","topi","kasut","lampin","seluar","stoking"] },
     { id: "rumah", nama: "rumah", emoji: "🏠", words: ["sudu","meja","pintu","lampu","katil","bantal","cawan","pinggan","kerusi","selimut"] },
     { id: "mandi-tandas", nama: "mandi dan tandas", emoji: "🧼", words: ["mandi","sabun","tandas","syampu","tuala","berus gigi","ubat gigi"] },
-    { id: "keluarga", nama: "keluarga", emoji: "👪", words: ["mama","papa","bayi","ibu","umi","ayah","abah","adik","atuk","tok","kakak","nenek","opah","emak","mak","abang","pak cik","mak cik","sepupu"] },
+    { id: "keluarga", nama: "keluarga", emoji: "👪", words: ["mama","papa","bayi","ibu","umi","bonda","ayah","abah","adik","atuk","tok","kakak","nenek","opah","emak","mak","abang","pak cik","mak cik","sepupu"] },
     { id: "perasaan", nama: "perasaan", emoji: "💛", words: ["lagi","mahu","suka","maaf","habis","sakit","takut","marah","lapar","panas","tolong","sejuk","sedih","penat","peluk","dahaga","gembira","mengantuk","tidak mahu","terima kasih"] }
   ];
 
   K.PANGGILAN = {
-    ibu: ["ibu", "mak", "mama", "umi"],
+    ibu: ["ibu", "mak", "mama", "umi", "bonda"],
     ayah: ["ayah", "abah", "papa"],
     atuk: ["atuk", "tok"],
     nenek: ["nenek", "opah"]
@@ -156,7 +157,7 @@
   K.slug = slug;
 
   /* Parent name choices reuse the matching family picture. */
-  K.ART_ALIAS = { mak: "emak", umi: "ibu", abah: "ayah", tok: "atuk", opah: "nenek" };
+  K.ART_ALIAS = { mak: "emak", umi: "ibu", bonda: "ibu", abah: "ayah", tok: "atuk", opah: "nenek" };
 
   K.artSlug = function (word) {
     const info = K.KATA[word] || {};
@@ -189,7 +190,7 @@
         panggilan && panggilan.nenek || "nenek"
       ];
       words = words.filter(w => {
-        if (["ibu", "mak", "mama", "umi"].indexOf(w) >= 0) return chosen.indexOf(w) >= 0 || w === (panggilan && panggilan.ibu || "ibu");
+        if (["ibu", "mak", "mama", "umi", "bonda"].indexOf(w) >= 0) return chosen.indexOf(w) >= 0 || w === (panggilan && panggilan.ibu || "ibu");
         if (["ayah", "abah", "papa"].indexOf(w) >= 0) return chosen.indexOf(w) >= 0 || w === (panggilan && panggilan.ayah || "ayah");
         if (["atuk", "tok"].indexOf(w) >= 0) return w === (panggilan && panggilan.atuk || "atuk");
         if (["nenek", "opah"].indexOf(w) >= 0) return w === (panggilan && panggilan.nenek || "nenek");
@@ -197,7 +198,7 @@
       });
       /* keep default family list plus chosen labels, drop unused variants */
       const hide = [];
-      ["mak", "umi"].forEach(w => { if (w !== (panggilan && panggilan.ibu || "ibu")) hide.push(w); });
+      ["mak", "umi", "bonda"].forEach(w => { if (w !== (panggilan && panggilan.ibu || "ibu")) hide.push(w); });
       ["abah"].forEach(w => { if (w !== (panggilan && panggilan.ayah || "ayah")) hide.push(w); });
       if ((panggilan && panggilan.atuk || "atuk") !== "tok") hide.push("tok");
       if ((panggilan && panggilan.nenek || "nenek") !== "opah") hide.push("opah");
