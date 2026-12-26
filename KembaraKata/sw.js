@@ -1,4 +1,4 @@
-const CACHE = "kembara-kata-v3";
+const CACHE = "kembara-kata-v4";
 const SHELL = [
   "./",
   "./index.html",
