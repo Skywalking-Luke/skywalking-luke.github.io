@@ -39,7 +39,7 @@ button,a{font-family:inherit;touch-action:manipulation}
 .tile.used{opacity:.35}
 .wordshow{font-size:clamp(36px,8vw,64px);font-weight:700;letter-spacing:.04em;text-align:center;margin:8px 0}
 .prompt{text-align:center;font-size:22px;margin:8px 0 14px}
-.art-slot{width:min(168px,38vw);height:min(168px,38vw);margin:6px auto;position:relative;z-index:0;overflow:hidden;border-radius:24px;background:#fff6ea}
+.art-slot{width:min(336px,86vw);height:min(336px,86vw);aspect-ratio:1/1;margin:6px auto;position:relative;z-index:0;overflow:hidden;border-radius:28px;background:#fff6ea}
 .art-slot img,.art-svg,.art-fallback,.art-fallback svg{width:100%;height:100%;display:block}
 .art-slot img{object-fit:contain;object-position:center;border-radius:24px;background:#fff6ea}
 .art-slot img[hidden],.art-fallback[hidden]{display:none!important}
@@ -65,11 +65,11 @@ button,a{font-family:inherit;touch-action:manipulation}
 .ws button{width:64px;height:64px;border:0;border-radius:14px;background:#fff;font-size:24px;font-weight:700;box-shadow:0 3px 0 #e2d2b6}
 .ws button.hit{background:#cde9b8}
 .ws button.sel{background:#ffe7a3}
-.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto}
-.mem button{min-height:96px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 0 #e2d2b6;font-size:22px;font-weight:700}
+.mem{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:760px;margin:0 auto}
+.mem button{min-height:96px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 0 #e2d2b6;font-size:22px;font-weight:700;padding:8px}
 .mem button.flip{background:#e7f4ff}
 .mem button.done{background:#cde9b8}
-.mem .art-slot{width:72px;height:72px;margin:0 auto}
+.mem .art-slot{width:min(168px,100%);height:auto;aspect-ratio:1/1;margin:0 auto}
 .wd-row{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .wd-cell{width:58px;height:58px;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:700;box-shadow:0 3px 0 #e2d2b6}
 .wd-cell.ok{background:#b7d7a8}
@@ -90,10 +90,13 @@ button,a{font-family:inherit;touch-action:manipulation}
 .hold{position:relative}
 .hold:after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:4px;background:var(--coral);transform:scaleX(0);transform-origin:left}
 .hold.holding:after{transform:scaleX(1);transition:transform 3s linear}
-.nak-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.nak-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:520px){.nak-grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:800px){.nak-grid{grid-template-columns:repeat(3,1fr)}}
-.nak-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;border:0;border-radius:24px;background:#fff;box-shadow:0 4px 0 #eadcc4;padding:10px;font-size:20px;font-weight:700;color:var(--ink)}
-.nak-card .art-slot{width:112px;height:112px;border-radius:22px}
-.mem .art-slot{width:84px;height:84px;border-radius:16px}
+.nak-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;border:0;border-radius:24px;background:#fff;box-shadow:0 4px 0 #eadcc4;padding:12px;font-size:20px;font-weight:700;color:var(--ink);overflow:hidden}
+.nak-card .art-slot{width:min(224px,78vw);height:auto;aspect-ratio:1/1;border-radius:22px}
+#pilih .art-slot{width:min(200px,100%);height:auto;aspect-ratio:1/1}
+#pic .art-slot{width:min(336px,86vw);height:min(336px,86vw)}
+@media (min-width:700px){.mem{grid-template-columns:repeat(3,1fr)}}
 .dialog .tile{font-size:18px;min-height:64px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
