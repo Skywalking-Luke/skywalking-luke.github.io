@@ -445,17 +445,17 @@
     const items = [];
     const stage = nod.stage;
     if (nod.items === "vokal") {
-      K.VOKAL.forEach(v => items.push({ t: "dengar-pilih", target: v, choices: shuffle(K.VOKAL), suku: true }));
-      items.push({ t: "dengar-pilih", target: "a", choices: shuffle(K.VOKAL), suku: true });
-      items.push({ t: "dengar-pilih", target: "o", choices: shuffle(K.VOKAL), suku: true });
+      K.VOKAL.forEach(v => items.push({ t: "dengar-pilih", target: v, choices: sukuChoices(v, K.VOKAL), suku: true }));
+      items.push({ t: "dengar-pilih", target: "a", choices: sukuChoices("a", K.VOKAL), suku: true });
+      items.push({ t: "dengar-pilih", target: "o", choices: sukuChoices("o", K.VOKAL), suku: true });
     } else if (nod.items === "kv-awal-1") {
-      ["ma", "sa", "ba", "ta", "su", "ka"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: shuffle(["ma", "sa", "ba", "ta", "pa", "ka"]).slice(0, 3).concat([sy]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3), suku: true }));
+      ["ma", "sa", "ba", "ta", "su", "ka"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: sukuChoices(sy, ["ma", "sa", "ba", "ta", "su", "ka", "pa"]), suku: true }));
     } else if (nod.items === "kv-awal-2") {
-      ["pa", "ka", "la", "na", "da", "li"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: uniq3(sy, ["pa", "ka", "la", "na", "da", "ma"]), suku: true }));
+      ["pa", "ka", "la", "na", "da", "li"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: sukuChoices(sy, ["pa", "ka", "la", "na", "da", "ma", "li"]), suku: true }));
     } else if (nod.items === "kv-kemudian-1") {
-      ["ga", "ra", "ja", "ca", "gi", "ri"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: uniq3(sy, ["ga", "ra", "ja", "ca", "ha"]), suku: true }));
+      ["ga", "ra", "ja", "ca", "gi", "ri"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: sukuChoices(sy, ["ga", "ra", "ja", "ca", "gi", "ri", "ha"]), suku: true }));
     } else if (nod.items === "kv-kemudian-2") {
-      ["ha", "wa", "ya", "hu", "yi", "ca"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: uniq3(sy, ["ha", "wa", "ya", "ga", "ra"]), suku: true }));
+      ["ha", "wa", "ya", "hu", "yi", "ca"].forEach(sy => items.push({ t: "dengar-pilih", target: sy, choices: sukuChoices(sy, ["ha", "wa", "ya", "hu", "yi", "ca", "ga", "ra"]), suku: true }));
     } else if (nod.items === "kvkv-awal") {
       ["bola", "buku", "batu", "mata", "kaki", "susu", "topi"].forEach(w => items.push({ t: "gambar", word: w }));
     } else if (nod.items === "kvkv") {
@@ -489,10 +489,15 @@
     return items.slice(0, 8);
   }
 
+  function sukuChoices(target, pool) {
+    const others = shuffle((pool || []).filter(x => x && x !== target));
+    const choices = [target].concat(others.slice(0, 2));
+    if (choices.indexOf(target) < 0) choices[0] = target;
+    return shuffle(choices);
+  }
+
   function uniq3(target, pool) {
-    const c = [target];
-    shuffle(pool).forEach(x => { if (c.indexOf(x) < 0 && c.length < 3) c.push(x); });
-    return shuffle(c);
+    return sukuChoices(target, pool);
   }
 
   function showLessonItem() {
@@ -518,6 +523,7 @@
     lessonShell(lesson.nod.tajuk, '<p class="prompt">dengar, kemudian sentuh</p><div class="row"><button class="bigbtn" id="dengar">dengar</button></div><div class="row" id="pilih" style="margin-top:16px"></div>');
     const play = () => A.speak(it.target, { kind: it.suku ? "suku" : "kata", id: it.target });
     $("#dengar").onclick = play;
+    if (!it.choices || it.choices.indexOf(it.target) < 0) it.choices = sukuChoices(it.target, it.choices || []);
     it.choices.forEach(c => {
       const b = document.createElement("button");
       b.className = "tile suku";
@@ -539,8 +545,8 @@
       const inf = kataInfo(c);
       const b = document.createElement("button");
       b.className = "tile";
-      b.style.minWidth = "120px";
-      b.style.minHeight = "120px";
+      b.style.minWidth = "min(220px, 42vw)";
+      b.style.minHeight = "180px";
       b.appendChild(Art.slot(inf.pic, inf.e, c));
       const lab = document.createElement("div");
       lab.textContent = c;
@@ -869,7 +875,7 @@
     let lock = false;
     app.innerHTML = topbar(K.UI.ingat, "ingat") + '<section class="screen">' +
       '<p class="prompt">padankan gambar dengan perkataan</p>' +
-      '<div class="mem" id="mem" style="grid-template-columns:repeat(' + (n <= 6 ? 3 : 4) + ',1fr)"></div>' +
+      '<div class="mem" id="mem"></div>' +
       '<p class="feedback" id="fb"></p></section>';
     bindChrome();
     deck.forEach((card, idx) => {
